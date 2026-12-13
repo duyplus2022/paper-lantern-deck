@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Lantern Deck — a night-market roguelike deckbuilder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="floating-lanterns" aria-hidden="true"><span class="float-lantern f1"></span><span class="float-lantern f2"></span><span class="float-lantern f3"></span><span class="float-lantern f4"></span></div>
+<header id="topbar">
+  <div id="brand">
+    <svg id="brand-lantern" viewBox="0 0 40 48" aria-hidden="true"><rect x="14" y="2" width="12" height="4" rx="2" fill="#8a5a2b"/><ellipse cx="20" cy="24" rx="15" ry="17" fill="#ffb43a"/><ellipse cx="20" cy="24" rx="9" ry="17" fill="#ffd27a"/><rect x="14" y="41" width="12" height="4" rx="2" fill="#8a5a2b"/><rect x="19" y="45" width="2" height="3" fill="#e63a2e"/></svg>
+    <div>
+      <div id="game-title">Paper Lantern Deck</div>
+      <div id="game-subtitle">Keep the night market lit. One run, one deck, one dawn.</div>
+    </div>
+  </div>
+  <div id="run-stats">
+    <div class="stat" id="stat-hp"><span class="stat-label">HP</span><span class="stat-value" id="hp-value">70 / 70</span><div class="bar"><div id="hp-bar"></div></div></div>
+    <div class="stat" id="stat-gold"><span class="stat-label">Gold</span><span class="stat-value" id="gold-value">50</span></div>
+    <div class="stat" id="stat-floor"><span class="stat-label">Floor</span><span class="stat-value" id="floor-value">—</span></div>
+    <div class="stat" id="stat-deck"><span class="stat-label">Deck</span><span class="stat-value" id="deck-value">10 cards</span></div>
+  </div>
+  <div id="relic-row" title="Your relics"></div>
+</header>
+
+<main id="stage">
+  <section id="screen-title" class="screen">
+    <div class="panel title-panel">
+      <div class="lantern-string" aria-hidden="true">
+        <span class="hang-lantern l1"></span><span class="hang-lantern l2"></span><span class="hang-lantern l3"></span><span class="hang-lantern l4"></span><span class="hang-lantern l5"></span>
+      </div>
+      <h1>Paper Lantern Deck</h1>
+      <p class="lede">You are the lantern keeper of a floating night market. Market spirits are stealing the light, stall by stall. Build a deck of paper charms, read every spirit's intent, and reach the Lantern Eater before dawn.</p>
+      <div class="howto">
+        <div class="howto-card"><strong>1 · Choose a road</strong><span>Pick the next room on the lantern map: fights, elites, rest stalls, shops and strange events.</span></div>
+        <div class="howto-card"><strong>2 · Play charms</strong><span>Click a card, then click a spirit to aim it. Spend lantern energy wisely — it refills each turn.</span></div>
+        <div class="howto-card"><strong>3 · Grow the deck</strong><span>Win charms after fights, buy relics, rest to heal. Every run draws a different road.</span></div>
+      </div>
+      <button id="btn-start" class="btn-primary">Light the first lantern — start run</button>
+      <p class="hint">Mouse: click card → click spirit. Keys: 1–5 play a card, E ends the turn. Sound on for paper-and-bell bleeps.</p>
+    </div>
+  </section>
+
+  <section id="screen-map" class="screen hidden">
+    <div class="panel map-panel">
+      <h2 id="map-heading">The Lantern Road</h2>
+      <p id="map-caption">Choose a glowing room. The road always ends at the Lantern Eater — survive to dawn.</p>
+      <div id="map-board"></div>
+      <div id="map-legend">
+        <span class="legend-item"><span class="node-dot kind-combat"></span> Spirit fight</span>
+        <span class="legend-item"><span class="node-dot kind-elite"></span> Elite (relic)</span>
+        <span class="legend-item"><span class="node-dot kind-rest"></span> Rest stall</span>
+        <span class="legend-item"><span class="node-dot kind-shop"></span> Charm shop</span>
+        <span class="legend-item"><span class="node-dot kind-event"></span> Strange event</span>
+        <span class="legend-item"><span class="node-dot kind-boss"></span> Lantern Eater</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-combat" class="screen hidden">
+    <div id="combat-top">
+      <div id="combat-heading">Spirit fight</div>
+      <div id="turn-banner">Your turn</div>
+    </div>
+    <div id="battlefield">
+      <div id="player-side">
+        <div id="player-figure">
+          <svg viewBox="0 0 120 140" aria-hidden="true"><circle cx="60" cy="34" r="16" fill="#ffd9a8"/><path d="M38 58 Q60 44 82 58 L88 118 L32 118 Z" fill="#2e7d6b"/><rect x="52" y="16" width="16" height="8" rx="3" fill="#e63a2e"/><g><rect x="86" y="52" width="4" height="26" fill="#8a5a2b"/><ellipse cx="88" cy="88" rx="12" ry="14" fill="#ffb43a"/><ellipse cx="88" cy="88" rx="6" ry="14" fill="#ffe3a1"/></g></svg>
+        </div>
+        <div id="player-name">Lantern Keeper</div>
+        <div id="player-status"></div>
+        <div id="energy-orb"><span id="energy-value">3</span><span id="energy-max">/ 3</span></div>
+        <div id="energy-label">LANTERN ENERGY</div>
+      </div>
+      <div id="enemy-row"></div>
+    </div>
+    <div id="combat-log" aria-live="polite"></div>
+    <div id="hand-row">
+      <div id="pile-draw" class="pile"><div class="pile-card">DECK</div><div class="pile-count" id="draw-count">5</div><div class="pile-label">Draw pile</div></div>
+      <div id="hand"></div>
+      <div id="pile-discard" class="pile"><div class="pile-card dim">USED</div><div class="pile-count" id="discard-count">0</div><div class="pile-label">Discard</div></div>
+      <button id="btn-end-turn" class="btn-primary">End Turn<br><small>(E)</small></button>
+    </div>
+    <div id="combat-hint">Click a charm, then click a spirit. Block fades at the start of your next turn.</div>
+  </section>
+
+  <section id="screen-reward" class="screen hidden">
+    <div class="panel reward-panel">
+      <h2 id="reward-heading">The stall is safe — choose a charm</h2>
+      <p id="reward-caption">Add one paper charm to your deck, or skip and keep the deck lean.</p>
+      <div id="reward-cards"></div>
+      <div id="reward-extra"></div>
+      <button id="btn-skip-reward" class="btn-ghost">Skip — take 12 gold instead</button>
+    </div>
+  </section>
+
+  <section id="screen-rest" class="screen hidden">
+    <div class="panel choice-panel">
+      <h2>Rest stall — warm tea, quiet light</h2>
+      <p id="rest-caption">The stall keeper waves you in. Choose one comfort before the road calls again.</p>
+      <div class="choice-row">
+        <button id="btn-rest-heal" class="btn-choice"><strong>Drink the tea</strong><span>Heal 22 HP</span></button>
+        <button id="btn-rest-upgrade" class="btn-choice"><strong>Re-ink a charm</strong><span>Upgrade a random card (+3 power)</span></button>
+        <button id="btn-rest-leave" class="btn-choice"><strong>Keep walking</strong><span>Gain 15 gold</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-shop" class="screen hidden">
+    <div class="panel choice-panel">
+      <h2>Charm shop</h2>
+      <p id="shop-caption">Paper charms and one small relic, priced in market gold.</p>
+      <div id="shop-cards"></div>
+      <div id="shop-relic"></div>
+      <button id="btn-leave-shop" class="btn-ghost">Leave the shop</button>
+    </div>
+  </section>
+
+  <section id="screen-event" class="screen hidden">
+    <div class="panel choice-panel">
+      <h2 id="event-heading">A strange stall</h2>
+      <p id="event-text"></p>
+      <div id="event-choices" class="choice-row"></div>
+    </div>
+  </section>
+
+  <section id="screen-end" class="screen hidden">
+    <div class="panel end-panel">
+      <h2 id="end-heading">Dawn breaks</h2>
+      <p id="end-text"></p>
+      <div id="end-stats"></div>
+      <button id="btn-restart" class="btn-primary">Light a new run</button>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">Paper Lantern Deck — an original night-market roguelike deckbuilder. Every charm, spirit and stall invented for this market. Keys 1–5 play charms, E ends the turn.</footer>
+
+<script src="audio.js"></script>
+<script src="cards.js"></script>
+<script src="enemies.js"></script>
+<script src="map.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
